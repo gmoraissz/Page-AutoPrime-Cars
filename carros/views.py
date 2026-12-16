@@ -4,6 +4,7 @@ from django.contrib import messages
 from django.db.models import Q
 from django.shortcuts import redirect
 from django.urls import reverse
+from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
 from django.views.generic import DetailView, ListView
 
@@ -71,5 +72,11 @@ def contato(request):
     else:
         messages.error(request, "Não foi possível enviar. Confira os campos e tente novamente.")
 
-    destino = request.META.get("HTTP_REFERER") or reverse("lista")
+    destino = request.META.get("HTTP_REFERER")
+    if not url_has_allowed_host_and_scheme(
+        destino or "",
+        allowed_hosts={request.get_host()},
+        require_https=request.is_secure(),
+    ):
+        destino = reverse("lista")
     return redirect(destino)
